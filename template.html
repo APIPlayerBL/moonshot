@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="ru" data-input-mode="pc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOONSHOT — Лунное ранчо</title>
+<style>
+:root { font-family: system-ui, sans-serif; color: #fff; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #071431; }
+#game { position: fixed; inset: 0; touch-action: none; -webkit-touch-callout: none; }
+#game canvas { display: block; width: 100%; height: 100%; outline: none; }
+#animalLabelLayer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+#animalLabelLayer * { pointer-events: none; }
+.animal-label { --coat: #e9f2ff; position: absolute; top: 0; left: 0; display: grid; gap: 1px; min-width: max-content; padding: 3px 6px; border: 1px solid #b5c5d595; border-left: 2px solid var(--coat); border-radius: 6px; color: #fff3d3; background: #101927f5; box-shadow: 0 2px 6px #030913a6; text-align: left; white-space: nowrap; font-size: 11px; font-weight: 650; line-height: 1.17; }
+.animal-label-tier { color: var(--coat); }
+.animal-label-income { color: #fff3d3; font-size: 10px; font-variant-numeric: tabular-nums; }
+.hud { position: absolute; inset: 0; pointer-events: none; padding: 18px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.top > :first-child { min-width: 0; }
+.brand { font-size: 15px; font-weight: 1000; letter-spacing: .1em; color: white; text-shadow: 1px 2px 2px #1a2a27; }
+.actions { flex-shrink: 0; display: flex; gap: 7px; }
+.ranch-nav { display: grid; justify-items: end; gap: 5px; }
+.wildlife-readout { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; color: #d3ebff; font-size: 11px; font-weight: 700; }
+.wildlife-time { color: #fff3bb; font-variant-numeric: tabular-nums; min-width: 4.5ch; }
+.ranch-nav .wildlife-readout { justify-content: flex-end; max-width: 152px; padding: 3px 6px; border: 1px solid #6f9bb2; border-radius: 7px; background: #102539e8; }
+.wildlife-note { margin: 0; color: #b7ffc4; font-size: 11px; font-weight: 750; }
+.ranch-nav .wildlife-note { max-width: 150px; text-align: right; text-shadow: 0 1px 5px #071431, 0 1px 2px #071431; }
+.wildlife-live, .money-exact { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
+.money-value { color:#acffbf; font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap; text-shadow:0 -1px 0 #e8ffed50,0 1px 0 #23623e,0 2px 1px #0e2318; }
+.pet-buttons button[data-action="sell"] .money-value, .planet-picker-card:disabled .money-value { border-radius:.3em; padding-inline:.24em; background:#193528; box-shadow:inset 0 1px 0 #ffffff35,0 1px 0 #10271a; }
+@media (forced-colors:active) { .money-value { color:inherit; text-shadow:none; } .pet-buttons button[data-action="sell"] .money-value, .planet-picker-card:disabled .money-value { background:transparent; box-shadow:none; } }
+.input-mode { max-width: 100%; padding: 3px 4px 4px; background: #102539e8; border: 1px solid #6f9bb2; border-radius: 9px; text-align: right; }
+#inputModeStatus { margin: 0 2px 3px; color: #e7f2ff; font-size: 10px; font-weight: 750; }
+.input-choices { display: flex; gap: 3px; }
+.input-choices button { min-height: 44px; padding: 3px 5px; font-size: 11px; touch-action: manipulation; }
+.input-choices button[aria-pressed="true"] { border-color: #ffe294; background: #285d46; color: #fff7cf; }
+#inventoryTitle { margin: 0; font-size: 19px; }
+#openInventory kbd { font: inherit; margin-left: 4px; color: #ffe294; }
+#saveStatus { margin: 0; max-width: 150px; color: #e9f4ff; text-align: right; font-size: 11px; font-weight: 750; text-shadow: 0 1px 5px #071431, 0 1px 2px #071431; }
+#saveStatus[data-status="unavailable"], #saveStatus[data-status="invalid-existing"], #saveStatus[data-status="invalid-data"] { color: #fff0a9; }
+button { pointer-events: auto; font: 800 13px system-ui, sans-serif; color: #fff; background: #182b36e0; border: 2px solid #fff9; border-radius: 9px; cursor: pointer; padding: 8px 13px; }
+button:hover { background: #365265; }
+button:focus-visible { outline: 3px solid #ffdc65; outline-offset: 3px; }
+#overview[aria-pressed="true"] { background: #266d40; }
+.objective { margin: 5px 0 0; color: #fff; font-size: 13px; line-height: 1.15; font-weight: 700; text-shadow: 1px 2px 3px #111; }
+.inventory { margin-top: 12px; background: #0b1c2cd9; padding: 9px 11px 8px; border: 1px solid #d5f1ff59; border-radius: 10px; box-shadow: 0 3px 12px #0911222e; letter-spacing: 0; font-size: 13px; }
+.inventory-summary { display: flex; gap: 13px; align-items: center; justify-content: space-between; color: #e7f2ff; font-weight: 650; }
+.inventory-summary strong { color: #fff; font-size: 17px; }
+.rarity-list { display: flex; flex-wrap: wrap; gap: 5px 9px; margin-top: 6px; justify-content: space-between; }
+.rarity-counter { white-space: nowrap; }
+.rarity-counter { font-size: 12px; display: flex; gap: 4px; align-items: center; color: white; font-variant-numeric: tabular-nums; }
+.rarity-counter i { width: 8px; height: 8px; border-radius: 50%; background: var(--color); box-shadow: 0 0 5px var(--color); }
+.pen-summary { display: flex; flex-wrap: wrap; gap: 2px 9px; margin-top: 7px; padding-top: 6px; border-top: 1px solid #d5f1ff49; font-weight: 650; color: #fff3d3; font-variant-numeric: tabular-nums; }
+.pen-holding { margin: 4px 0 0; color: #e7f2ff; font-size: 11px; }
+.pen-holding + .pen-holding { margin-top: 2px; }
+.wallet { margin-top: 6px; padding: 6px 8px; border: 1px solid #d5f1ff59; border-radius: 9px; background: #0b1c2cd9; font-size: 11px; font-weight: 650; color: #e7f2ff; }
+.wallet strong { color: #fff3bb; font-variant-numeric: tabular-nums; }
+.wallet-rate { margin: 3px 0 0; color: #d3ebff; }
+.ranch-bottom { display: contents; }
+.controls { position: absolute; left: 18px; bottom: 18px; padding: 8px 12px; border-radius: 9px; background: #142927ca; font-size: 12px; font-weight: 600; line-height: 1.75; }
+.controls b { color: white; font-weight: 900; }
+.mobile-help, .quick-phone { display: none; }
+.quick-camera { position: absolute; left: 18px; bottom: 18px; width: max-content; max-width: calc(100vw - 28px); margin: 0; padding: 5px 8px; border-radius: 7px; color: #edf7ff; background: #102539db; font-size: 11px; font-weight: 650; }
+#controls:not([hidden]) + .quick-camera { display: none; }
+#openScope { position: absolute; bottom: max(42px,8vh); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 13px; white-space: nowrap; padding: 10px 20px 10px 11px; background: #132945ee; border: 2px solid #ffe18f; color: #fff; font-size: 17px; box-shadow: 0 4px 24px #17243b71; border-radius: 13px; }
+#openScope:hover { background: #204772; }
+#openScope kbd, #penAction kbd { border: 1px solid #f9dfa6; color: #152844; background: #ffde83; padding: 5px 9px; border-radius: 6px; font: 1000 17px system-ui,sans-serif; }
+#penAction kbd { padding: 3px 7px; font-size: 15px; }
+#penPanel { position: absolute; bottom: max(42px,8vh); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(320px,90vw); padding: 8px 12px; border: 1px solid #ffe18f; background: #132945ee; box-shadow: 0 4px 24px #17243b71; border-radius: 13px; text-align: center; }
+#penPrompt, #penFeedback { margin: 0; color: #fff1bd; font-size: 13px; font-weight: 700; }
+#penAction { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 5px auto 0; padding: 7px 12px; border-color: #ffe18f; color: #fff; background: #295e49; }
+#penAction:hover { background: #377c5d; }
+#penFeedback:not(:empty) { margin-top: 5px; }
+#penFeedback[data-status="placed"], #penFeedback[data-status="taken"] { color: #b7ffc4; }
+#catchToast { position: absolute; top: max(60px,8vh); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(390px,85vw); text-align: center; pointer-events: none; border: 2px solid var(--rarity,#ffe28b); background: #142643ef; box-shadow: 0 7px 30px #15233f80; border-radius: 15px; padding: 12px 26px; animation: appear .24s ease-out; }
+#catchToast strong { display: block; font-size: clamp(20px,3vw,26px); }
+#catchToast span { display: block; font-weight: 800; font-size: 14px; margin-top: 3px; color: var(--rarity,#ffe28b); }
+@keyframes appear { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
+#scopeApertureVeil { position: fixed; left: 50%; top: 50%; width: 100vmin; height: 100vmin; transform: translate(-50%,-50%); pointer-events: none; contain: paint; opacity: 0; background: radial-gradient(circle closest-side,transparent 58%,#070e1c29 74%,#060b17a6 88%,#060b1759 94%,transparent 100%); }
+#scopeApertureVeil[data-phase="enter"] { animation: scope-edge-in 180ms ease-out; }
+#scopeApertureVeil[data-phase="exit"] { animation: scope-edge-out 160ms ease-out; }
+@keyframes scope-edge-in { from { opacity: .84; } to { opacity: 0; } }
+@keyframes scope-edge-out { from { opacity: .56; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #scopeApertureVeil { display: none; animation: none !important; } }
+#flightCurtain { position: fixed; inset: 0; z-index: 20; pointer-events: none; touch-action: none; background: #070e1a; opacity: 0; }
+.scope { --scope-size: min(90vmin,92vw); position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; color: #f0f7ff; background: transparent; }
+#scopeStage { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+#scopeStage[data-aim-state="dragging"] { cursor: grabbing; }
+#scopeStage[data-aim-state="locked"] { cursor: none; }
+.scope-lens { position: absolute; pointer-events: none; width: var(--scope-size); height: var(--scope-size); left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; border: 2px solid #d4e4ee89; background: radial-gradient(circle,transparent 58%,#07111d15 78%,#081222a0 99%); box-shadow: 0 0 0 10px #0f1822b2,0 0 0 200vmax #07101bd9,inset 0 0 32px #07111d46; }
+.scope-lens::before,.scope-lens::after { content: ''; position: absolute; width: 18px;height: 2px; left: 50%; margin-left: -9px; background: #d3ecf798; top: 14px; }
+.scope-lens::after { top: auto; bottom: 14px; }
+.scope-heading { position: absolute; top: calc(18px + env(safe-area-inset-top,0px)); left: calc(18px + env(safe-area-inset-left,0px)); max-width: min(210px,30vw); display: grid; justify-items: start; gap: 4px; pointer-events: none; }
+.scope-title { margin: 0; color: #e8f4ff; font-weight: 850; font-size: 15px; line-height: 1.15; letter-spacing: .08em; text-shadow: 0 1px 3px #000,0 0 5px #07111f; overflow-wrap: anywhere; }
+.scope-clock { display: block; min-width: 0; color: #fff0c4; font-weight: 750; line-height: 1.2; font-size: 12px; text-shadow: 0 1px 3px #000,0 0 5px #07111f; }
+.scope-actions { position: absolute; right: calc(18px + env(safe-area-inset-right,0px)); top: calc(18px + env(safe-area-inset-top,0px)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: min(66vw,calc(100vw - 130px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); }
+.scope-actions button, #findTransitDisk { padding: 8px 11px; min-height: 44px; min-width: 44px; background: #182b36f2; touch-action: manipulation; }
+.scope-destination-controls { display: flex; gap: 4px; pointer-events: auto; }
+.scope-destination-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; font-size: 21px; line-height: 1; background: #182b36e0; }
+#openExoSystems { min-height: 44px; max-width: 100%; padding: 6px 9px; touch-action: manipulation; }
+#exoSystemsDialog { position: fixed; inset: auto; top: max(10px,env(safe-area-inset-top,0px)); left: max(10px,env(safe-area-inset-left,0px)); margin: 0; width: min(320px,calc(100vw - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); max-height: calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); overflow: auto; padding: 12px; color: #eef5fc; background: #142638; border: 1px solid #7998ad; border-radius: 12px; box-shadow: 0 8px 26px #050b18a8; font: 650 14px/1.35 system-ui,sans-serif; }
+#exoSystemsDialog::backdrop { background: #040d1c5e; }
+.exo-menu-header { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.exo-menu-header h2 { margin: 0; font-size: 17px; }
+.exo-picker { display: grid; gap: 6px; margin: 7px 0 0; }
+.exo-picker label { display: grid; gap: 2px; min-width: 0; }
+.exo-picker select { min-height: 44px; min-width: 0; width: 100%; border: 1px solid #91adc0; border-radius: 6px; padding: 5px; background: #112234; color: #f3f8ff; font: inherit; }
+.exo-picker :is(button,select):focus-visible { outline: 2px solid #ffe294; outline-offset: 2px; }
+.exo-menu-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.exo-menu-actions button, .exo-menu-header button { min-height: 44px; touch-action: manipulation; }
+#exoTargetWorld { background: #285d46; }
+#exoTargetWorld:hover { background: #33764f; }
+#exoHostReadout { margin: 0; color: #d3e6f4; font-size: 12px; }
+html[data-input-mode="phone"] #openExoSystems kbd { display: none; }
+.scope-purchase { position: absolute; left: 50%; top: calc(50% + 65px); transform: translateX(-50%); display: grid; gap: 2px; width: max-content; max-width: min(248px,72vw); color: #fff2cc; text-align: center; pointer-events: none; font-size: clamp(11px,2.8vw,14px); font-weight: 820; line-height: 1.2; text-shadow: 0 1px 2px #000,0 -1px 2px #000,0 0 6px #07111f; }
+.scope-purchase p { margin: 0; }
+#scopePurchaseProgress { color: #c1f8d1; font-variant-numeric: tabular-nums; }
+#scopePurchaseStatus { color: #ffe1b6; }
+@media (max-width:600px), (pointer:coarse) { .scope-purchase { top: calc(50% + 55px); } }
+.scope-actions kbd, #findTransitDisk kbd { font: 800 11px system-ui,sans-serif; opacity: .8; margin-right: 5px; }
+#findTransitDisk { position: absolute; right: calc(18px + env(safe-area-inset-right,0px)); bottom: calc(14px + env(safe-area-inset-bottom,0px)); font-size: 12px; }
+.scope-readout { position: absolute; left: calc(18px + env(safe-area-inset-left,0px)); bottom: calc(14px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: min(310px,calc(100vw - 154px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); margin: 0; color: #e8f4ff; font-size: clamp(11px,2.1vw,13px); font-weight: 750; line-height: 1.25; text-shadow: 0 1px 3px #000,0 0 5px #07111f; font-variant-numeric: tabular-nums; pointer-events: none; }
+.scope-status { margin: 0; }
+#scopeLockHint { margin: 3px 0 0; color: #d3e2f1; font-size: 11px; font-weight: 650; }
+.scope-status[data-kind="transit"], .scope-status[data-kind="notice"] { color: #ffe0be; }
+.scope-aim, .scope-nav-aim { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: none; }
+.scope-aim { --progress: 0deg; --rarity: #f1f8ff; --visual-size: 92px; width: 58px; height: 58px; }
+.scope-nav-aim { --nav-progress: 0deg; --visual-size: 104px; width: 83px; height: 83px; }
+.scope-aim::before, .scope-aim::after, .scope-nav-aim::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--visual-size); height: var(--visual-size); transform: translate(-50%,-50%); }
+.scope-aim::before, .scope-nav-aim::before { border-radius: 50%; mask: radial-gradient(farthest-side,transparent calc(100% - 1.8px),#000 calc(100% - 1.1px)); opacity: .84; }
+.scope-aim::before { background: conic-gradient(var(--rarity) 0deg var(--progress),transparent var(--progress) 360deg); }
+.scope-nav-aim::before { background: conic-gradient(var(--nav-color,#ffab76) 0deg var(--nav-progress),transparent var(--nav-progress) 360deg); }
+.scope-nav-aim[data-purpose="purchase"] { --nav-color: #a7f2bd; }
+.scope-aim::after { opacity: .56; background: linear-gradient(#eef6ff,#eef6ff) center 3px / 1px 5px no-repeat, linear-gradient(#eef6ff,#eef6ff) center calc(100% - 3px) / 1px 5px no-repeat, linear-gradient(#eef6ff,#eef6ff) 3px center / 5px 1px no-repeat, linear-gradient(#eef6ff,#eef6ff) calc(100% - 3px) center / 5px 1px no-repeat; }
+.scope-aim span { position: absolute; width: 3px; height: 3px; background: #fff; outline: 1px solid #071322df; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; }
+@media (max-width: 600px), (pointer: coarse) { .scope-aim { --visual-size: 76px; } .scope-nav-aim { --visual-size: 88px; } }
+html[data-input-mode="phone"] .scope-aim { --visual-size: 76px; }
+html[data-input-mode="phone"] .scope-nav-aim { --visual-size: 88px; }
+@media (prefers-reduced-motion: reduce) { #catchToast { animation: none; } }
+#inventoryDialog { width: min(660px, calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); margin: auto; padding: 0; border: 1px solid #6f9bb2; border-radius: 14px; color: #f0f7ff; background: #102539; box-shadow: 0 10px 45px #040b15b0; overflow: auto; overscroll-behavior: contain; }
+#inventoryDialog::backdrop { background: #06121bc9; }
+.inventory-header { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #49718c; background: #102539; }
+.inventory-sticky { position: sticky; top: 0; z-index: 2; background: #102539; border-bottom: 1px solid #49718c; }
+.inventory-sticky .inventory-header { position: static; border-bottom: 0; }
+.inventory-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; padding: 0 14px 8px; }
+.inventory-tabs button { min-height: 44px; padding-inline: 5px; scroll-margin-block: 4px; }
+.inventory-tabs button[aria-selected="true"] { border-color: #ffe294; background: #285d46; color: #fff7cf; }
+.inventory-body { padding: 8px 14px 15px; }
+.inventory-panel { min-width: 0; scroll-margin-top: 114px; }
+.inventory-panel:focus-visible { outline: 2px solid #ffe294; outline-offset: 3px; }
+#inventoryHeld h3 { margin-top: 0; }
+#inventoryHeld .pet-row { min-height: 0; }
+.audio-controls { color: #d3e6f4; margin: 4px 0; font-size: 13px; }
+.audio-controls summary { display: list-item; width: fit-content; padding: 7px 5px; font-weight: 750; cursor: pointer; }
+.audio-controls summary:focus-visible, #audioVolume:focus-visible { outline: 2px solid #ffe294; outline-offset: 2px; }
+.audio-controls[open] { background: #1c3449; border-radius: 8px; padding: 0 7px 7px; }
+.audio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
+.audio-level { display: flex; align-items: center; gap: 6px; min-height: 38px; min-width: 0; }
+#audioVolume { width: min(105px,26vw); min-height: 36px; accent-color: #ffe294; }
+#audioVolumeValue { min-width: 3ch; text-align: right; }
+#audioMute[aria-pressed="true"] { border-color: #ffe294; color: #fff7cf; }
+html[data-input-mode="phone"] .audio-controls summary { padding-block: 13px; min-height: 44px; }
+html[data-input-mode="phone"] #audioVolume { min-height: 44px; }
+.inventory-body h3 { margin: 12px 0 5px; font-size: 15px; color: #ffe7b0; }
+#inventoryHint, #inventoryFeedback, #inventorySaveStatus, #saveImportSummary { margin: 4px 0; font-size: 13px; line-height: 1.4; color: #d3e6f4; }
+#inventoryFeedback { color: #ffe7b0; }
+#inventoryFeedback:empty { display: none; }
+#inventoryFeedback:focus, #saveImportSummary:focus { outline: none; }
+.pet-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.pet-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-left: 3px solid var(--coat); border-radius: 6px; background: #1c3449; }
+.pet-row strong { color: var(--coat); font-size: 13px; }
+.pet-identity { display: grid; min-width: 0; gap: 2px; }
+.pet-income { color: #d3e6f4; font-size: 11px; font-variant-numeric: tabular-nums; }
+.pen-income-line { margin: 3px 0; color: #d3e6f4; font-size: 12px; }
+.pen-income-line strong { color: #fff3bb; font-variant-numeric: tabular-nums; }
+.rarity-guide { margin: 6px 0 9px; color: #d3e6f4; font-size: 12px; }
+.rarity-guide summary { cursor: pointer; font-weight: 750; padding: 5px 0; }
+.rarity-guide summary:focus-visible { outline: 2px solid #ffe294; outline-offset: 2px; }
+.rarity-guide p { margin: 4px 0; }
+.rarity-guide ul { margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(124px,1fr)); gap: 4px; list-style: none; }
+.rarity-guide li { padding: 3px 6px; border-left: 2px solid var(--coat,#6f9bb2); border-radius: 3px; background: #1c3449; color: var(--coat,#d3e6f4); font-variant-numeric: tabular-nums; }
+.pet-buttons, #reservePages, .save-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#reservePages { margin: 4px 0 7px; }
+.pet-empty { margin: 3px 0; color: #c1d4e4; font-size: 12px; }
+#inventoryDialog button:disabled { opacity: .63; cursor: default; }
+.save-box { margin-top: 12px; padding: 5px 0 0; border-top: 1px solid #49718c; }
+#saveImportReview { margin-top: 7px; padding: 7px 9px; border: 1px solid #d5aa64; border-radius: 8px; background: #372b20; }
+#saveImportConfirm { background: #845826; }
+#error { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #173d4e; padding: 20px; border-radius: 12px; max-width: 90%; }
+@media (max-width: 600px) { .hud { padding: 10px; } .brand { font-size: 13px; margin-top: 5px; } button { font-size: 12px; padding: 6px 9px; } .objective { font-size: 11px; } .inventory { margin-top: 8px; padding: 6px 8px; } .inventory-summary strong { font-size: 15px; } .rarity-list { gap: 6px; } .controls { font-size: 11px; left: 10px; bottom: 10px; } .scope-title { font-size:12px; } .scope-heading { top:calc(10px + env(safe-area-inset-top,0px)); left:calc(10px + env(safe-area-inset-left,0px)); } .scope-actions { top:calc(10px + env(safe-area-inset-top,0px)); right:calc(10px + env(safe-area-inset-right,0px)); } .scope-readout { bottom:calc(10px + env(safe-area-inset-bottom,0px)); left:calc(10px + env(safe-area-inset-left,0px)); } #findTransitDisk { bottom:calc(10px + env(safe-area-inset-bottom,0px)); right:calc(10px + env(safe-area-inset-right,0px)); } }
+@media (max-width: 600px) {
+  .actions { display: grid; grid-template-columns: repeat(2, max-content); gap: 5px; }
+  #openInventory { grid-column: 1 / -1; justify-self: end; }
+}
+html[data-input-mode="phone"] .hud { padding-top: calc(10px + env(safe-area-inset-top,0px)); padding-left: calc(10px + env(safe-area-inset-left,0px)); padding-right: calc(10px + env(safe-area-inset-right,0px)); }
+html[data-input-mode="phone"] .ranch-bottom { display: flex; position: absolute; flex-direction: column-reverse; gap: 7px; align-items: center; left: 50%; transform: translateX(-50%); bottom: calc(125px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)); }
+html[data-input-mode="phone"] :is(.controls,.quick-camera) { position: static; width: max-content; max-width: 100%; text-align: center; }
+html[data-input-mode="phone"] :is(.desktop-help,.quick-pc) { display: none; }
+html[data-input-mode="phone"] :is(.mobile-help,.quick-phone) { display: block; }
+html[data-input-mode="phone"] :is(.actions button,#openScope,#penAction,.scope-actions button,#inventoryDialog button) { min-height: 44px; touch-action: manipulation; }
+html[data-input-mode="phone"] :is(#openScope,#penPanel) { position: static; transform: none; max-width: 100%; }
+html[data-input-mode="phone"] #openScope { justify-content: center; padding: 10px 16px; }
+html[data-input-mode="phone"] #scopeStage { cursor: auto; }
+html[data-input-mode="phone"] .scope-actions { top: calc(10px + env(safe-area-inset-top,0px)); right: calc(10px + env(safe-area-inset-right,0px)); }
+html[data-input-mode="phone"] .scope-actions button { min-width: 44px; padding-inline: 9px; }
+html[data-input-mode="phone"] :is(#openScope,#penAction,.scope-actions,#openInventory,#findTransitDisk) kbd { display: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  #catchToast { position: relative; top: auto; left: auto; transform: none; margin: 8px auto 0; }
+}
+</style>
+<style>
+#catch-reveal { position: fixed; inset: 0; z-index: 90; pointer-events: auto; color: #fff; text-align: center; font-family: system-ui,sans-serif; --glow: #8de5ff; --score-accent:#c0e0ec; background: linear-gradient(#071225a8, transparent min(47vh,350px)); }
+.catch-reveal-panel { position:absolute; top:max(4vh,env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); width:min(90vw,540px); color:#f7fbff; text-shadow:0 2px 6px #091028,0 0 10px #0b1321; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.catch-reveal-kicker { font-size:clamp(12px,2.4vw,16px); font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
+.catch-score-caption { color:#e4edf5; font-size:clamp(12px,2.8vw,15px); font-weight:750; }
+.catch-reveal-number { color:var(--score-accent); font-weight:950; font-size:clamp(29px,6.2vw,58px); line-height:1.04; white-space:nowrap; max-width:100%; font-variant-numeric:tabular-nums; transform-origin:center; }
+/* Keep the reward layout stable while each line gets its own entrance. */
+#catch-reveal:not([data-fx-density="static"]) .catch-reveal-panel:not([hidden]) > * {
+  animation:catch-line-arrive 260ms cubic-bezier(.22,.75,.35,1) var(--catch-delay,0ms) both;
+}
+#catch-reveal:not([data-fx-density="static"]) .catch-score-caption {--catch-delay:35ms;}
+#catch-reveal:not([data-fx-density="static"]) .catch-reveal-number {--catch-delay:55ms;}
+#catch-reveal:not([data-fx-density="static"]) .catch-reveal-odds {--catch-delay:85ms;}
+#catch-reveal:not([data-fx-density="static"]) .catch-reveal-quality {--catch-delay:115ms;}
+#catch-reveal:not([data-fx-density="static"]) .catch-reveal-income {--catch-delay:145ms;}
+@keyframes catch-line-arrive {
+  0% {opacity:0; translate:0 9px; scale:.9;}
+  65% {opacity:1; translate:0 -2px; scale:1.04;}
+  100% {opacity:1; translate:0 0; scale:1;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #catch-reveal .catch-reveal-panel:not([hidden]) > * {animation:none!important;}
+}
+.catch-reveal-odds { color:#e6f4ff; font-size:clamp(12px,2.8vw,15px); font-variant-numeric:tabular-nums; font-weight:750; }
+.catch-reveal-quality { font-size:clamp(15px,3vw,24px); font-weight:900; }
+.catch-reveal-traits { position:absolute; inset-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px)); bottom:max(70px,calc(57px + env(safe-area-inset-bottom,0px)),10vh); max-width:440px; margin-inline:auto; display:grid; justify-items:center; gap:4px; pointer-events:none; }
+.catch-modifier-current { max-width:100%; overflow-wrap:anywhere; color:var(--bonus-color,#fff); font-size:clamp(22px,6.6vw,43px); font-weight:950; line-height:1.04; text-wrap:balance; -webkit-text-stroke:.055em #10172a; paint-order:stroke fill; text-shadow:0 2px 0 #111829,0 3px 10px #080f1c; }
+.catch-modifier-trail { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 8px; border-radius:8px; color:#f1f6ff; background:#172235f5; font-size:clamp(11px,3vw,14px); font-weight:800; }
+.catch-modifier-history { pointer-events:auto; width:min(100%,356px); border-radius:12px; color:#f1f6ff; background:#202d42f5; border:1px solid #879bb7; }
+.catch-modifier-history summary { min-height:44px; align-content:center; width:100%; padding:0 10px; cursor:pointer; font-weight:850; touch-action:manipulation; }
+.catch-modifier-history summary:focus-visible { outline:3px solid #fff3ac; outline-offset:3px; border-radius:11px; }
+.catch-modifier-history ul { list-style:none; margin:0; padding:4px 8px 8px; display:flex; flex-wrap:wrap; justify-content:center; gap:4px; overflow:auto; max-height:min(20vh,124px); overscroll-behavior:contain; }
+.catch-modifier-history li { font-size:13px; font-weight:800; border:1px solid var(--bonus-color,#fff); border-radius:8px; padding:2px 7px; background:#26364b; overflow-wrap:anywhere; }
+@media (min-width:500px) and (max-height:430px) { .catch-reveal-traits { max-width:28vw; left:max(8px,env(safe-area-inset-left,0px)); right:auto; margin:0; bottom:max(11px,env(safe-area-inset-bottom,0px)); } .catch-modifier-current { font-size:clamp(16px,3.8vw,25px); } }
+.catch-reveal-income { color:#fff1ba; font-size:clamp(14px,1.5vw,19px); font-weight:800; }
+.catch-reveal-skip { position:absolute; right:max(12px,env(safe-area-inset-right,0px)); bottom:max(15px,env(safe-area-inset-bottom,0px)); min-height:44px; padding:0 16px; border:1px solid #ffffff99; border-radius:22px; background:#10182be6; color:white; font-weight:800; touch-action:manipulation; }
+.catch-reveal-effects { position:absolute; left:50%; top:calc(max(4vh,env(safe-area-inset-top,0px)) + 58px); pointer-events:none; }
+.catch-reveal-effects i { position:absolute; width:5px; height:5px; border-radius:50%; background:var(--score-accent); opacity:0; }
+.catch-reveal-effects i:nth-child(3n) { border-radius:1px; }
+#catch-reveal[data-fx-density="low"] .catch-reveal-effects i { width:3px; height:3px; }
+#catch-reveal[data-fx-density="static"] .catch-reveal-effects { display:none; }
+@media (max-height:430px) { .catch-reveal-panel { gap:2px; } .catch-reveal-number { font-size:clamp(29px,5vw,39px); } }
+@media (max-width:500px) { .catch-reveal-number { font-size:clamp(26px,7vw,37px); } }
+@media (prefers-reduced-motion:reduce) { .catch-reveal-effects { display:none; } }
+.catch-choice { position:absolute; inset-inline:calc(12px + env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-right,0px)); bottom:calc(max(176px,8vh + 118px) + env(safe-area-inset-bottom,0px)); z-index:6; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:352px; margin-inline:auto; pointer-events:none; }
+.catch-choice button { --face-light:#62ed91; --face:#2dc46c; --edge:#20864d; --lip:#125938; --ink:#092818; min-height:60px; padding:7px; border:2px solid var(--edge); border-bottom:6px solid var(--lip); border-radius:14px; background:linear-gradient(var(--face-light),var(--face)); color:var(--ink); font:900 clamp(16px,4.7vw,22px)/1.15 system-ui,sans-serif; text-align:center; box-shadow:inset 0 2px 0 #ffffff66,0 4px 10px #10192975; touch-action:manipulation; }
+#storeCaughtPet { --face-light:#95595d; --face:#76434a; --edge:#ba7b7f; --lip:#512c34; --ink:#fff1f0; }
+@media (hover:hover) { .catch-choice button:hover { box-shadow:inset 0 0 0 2px #ffffff62,0 4px 10px #10192975; } }
+.catch-choice button:active { border-bottom-color:var(--edge); box-shadow:inset 0 3px 4px #0e23135c; }
+.catch-choice button:focus-visible { outline:3px solid #fff3ac; outline-offset:3px; }
+html[data-input-mode="phone"] .catch-choice { position:static; width:min(352px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); margin-inline:0; }
+@media (max-height:430px) {
+  .catch-choice { max-width:min(310px,56vw); bottom:calc(138px + env(safe-area-inset-bottom,0px)); }
+  .catch-choice button { min-height:52px; }
+}
+</style>
+<!-- BRICK_UI_STYLES -->
+</head>
+<body>
+<main id="game" aria-label="Лунное ранчо"></main>
+<div id="scopeApertureVeil" aria-hidden="true"></div>
+<div id="animalLabelLayer" aria-hidden="true"></div>
+<div class="hud" id="ranchHud">
+  <div class="top">
+    <div><div class="brand">MOONSHOT<p class="objective" id="objective">Найди телескоп</p></div>
+      <div class="inventory" aria-label="Мои питомцы" aria-live="polite"><div class="inventory-summary"><span>Питомцы</span><strong id="catchCount">0</strong></div><div class="rarity-list" id="rarityCounters">
+        <span class="rarity-counter" style="--color:#e9f2ff" title="Обычные" role="group" aria-label="Обычные"><i aria-hidden="true"></i><span id="count-common">0</span></span>
+        <span class="rarity-counter" style="--color:#69d5ff" title="Редкие" role="group" aria-label="Редкие"><i aria-hidden="true"></i><span id="count-rare">0</span></span>
+        <span class="rarity-counter" style="--color:#c990ff" title="Эпические" role="group" aria-label="Эпические"><i aria-hidden="true"></i><span id="count-epic">0</span></span>
+        <span class="rarity-counter" style="--color:#ffdc60" title="Легендарные" role="group" aria-label="Легендарные"><i aria-hidden="true"></i><span id="count-legendary">0</span></span>
+      </div><div class="pen-summary"><span>Загон <strong id="penCount">—</strong></span><span>Свободно: <strong id="penFree">—</strong></span></div>
+      <p class="pen-holding" id="heldPet">Руки свободны</p><p class="pen-holding" id="reserveCount" hidden></p>
+      </div>
+      <div class="wallet" role="group" aria-label="Монеты ранчо">
+        <div>Монеты <strong id="coinBalance"><span class="money-value" title="0 монет">0</span></strong></div>
+        <p class="wallet-rate">Доход <strong id="coinRate"><span class="money-value" title="+0 монет в секунду" aria-hidden="true">+0</span><span aria-hidden="true"> мон./с</span><span class="money-exact">+0 монет в секунду</span></strong></p>
+      </div>
+      <section id="perkShop" aria-label="Усиления" hidden>
+        <button id="perkIncome" class="perk-plaque" type="button" data-perk="income" data-state="unavailable" aria-disabled="true" aria-describedby="perkStatus">
+          <span class="perk-mark" aria-hidden="true">×2</span>
+          <span class="perk-body">
+            <span class="perk-title">Пассивный доход</span>
+            <span class="perk-meta">
+              <span id="perkIncomeCaption" class="perk-caption">Недоступно</span>
+              <span class="perk-price" hidden><span id="perkIncomePrice"></span><img id="perkIncomeCurrency" alt="" width="14" height="14" decoding="async" referrerpolicy="no-referrer" hidden></span>
+            </span>
+          </span>
+        </button>
+        <button id="perkRange" class="perk-plaque" type="button" data-perk="range" data-state="unavailable" aria-disabled="true" aria-describedby="perkStatus">
+          <span class="perk-mark" aria-hidden="true">×2</span>
+          <span class="perk-body">
+            <span class="perk-title">Дальность за попадание</span>
+            <span class="perk-meta">
+              <span id="perkRangeCaption" class="perk-caption">Недоступно</span>
+              <span class="perk-price" hidden><span id="perkRangePrice"></span><img id="perkRangeCurrency" alt="" width="14" height="14" decoding="async" referrerpolicy="no-referrer" hidden></span>
+            </span>
+          </span>
+        </button>
+        <p id="perkStatus" class="perk-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <button id="perkRefresh" type="button" aria-disabled="true" hidden>Проверить покупку</button>
+      </section>
+    </div>
+    <div class="ranch-nav">
+      <div class="actions">
+        <button id="overview" type="button" aria-pressed="false" title="Обзор (V)">Карта</button>
+        <button id="help" type="button" aria-controls="controls" aria-expanded="false">Управление</button>
+        <button id="openInventory" type="button" aria-haspopup="dialog" aria-controls="inventoryDialog" aria-expanded="false" aria-keyshortcuts="I">Инвентарь<kbd>I</kbd></button>
+        <button id="openUpgrades" type="button" aria-haspopup="dialog" aria-controls="upgrades" aria-expanded="false" aria-keyshortcuts="U">Улучшения<kbd>U</kbd></button>
+      </div>
+      <details class="input-mode" id="inputModeControls" aria-label="Режим управления">
+        <summary id="inputModeStatus">Авто: ПК</summary>
+        <div class="input-choices">
+          <button type="button" data-control-mode="auto" aria-pressed="true">Авто</button>
+          <button type="button" data-control-mode="pc" aria-pressed="false">ПК</button>
+          <button type="button" data-control-mode="phone" aria-pressed="false">Телефон</button>
+        </div>
+      </details>
+      <p id="saveStatus">Проверка сохранения…</p>
+      <p class="wildlife-readout"><span>Обновление животных</span><strong class="wildlife-time" id="ranchWildlifeTime" role="timer" aria-live="off" data-generation="0">04:00</strong></p>
+      <p class="wildlife-note" id="ranchWildlifeNote" hidden aria-hidden="true">Животные обновились</p>
+    </div>
+  </div>
+  <aside id="tutorialHint" aria-labelledby="tutorialTitle" hidden>
+    <div class="tutorial-copy">
+      <p class="tutorial-eyebrow" id="tutorialIndex" aria-hidden="true"></p>
+      <h2 id="tutorialTitle"></h2>
+      <p id="tutorialText"></p>
+    </div>
+    <button id="tutorialSkip" type="button" aria-label="Пропустить обучение">Пропустить</button>
+  </aside>
+  <div id="catchToast" role="status" hidden><strong id="catchToastTitle">Кролик пойман!</strong><span id="caughtRarity"></span></div>
+  <div class="ranch-bottom">
+    <button id="openScope" type="button" hidden><kbd>E</kbd><span>Смотреть в телескоп</span></button>
+    <div id="penPanel" hidden>
+      <p id="penPrompt">Мой загон</p>
+      <p class="pen-income-line">Доход загона <strong id="penIncome"><span class="money-value" title="+0 монет в секунду" aria-hidden="true">+0</span><span aria-hidden="true"> мон./с</span><span class="money-exact">+0 монет в секунду</span></strong></p>
+      <button id="penAction" type="button" hidden><kbd>E</kbd><span id="penActionLabel">Поселить кролика</span></button>
+      <p id="penFeedback" role="status"></p>
+    </div>
+    <div class="controls" id="controls" hidden><div class="desktop-help"><b>W A S D / ↑ ← ↓ →</b> — движение<br><b>ЛКМ или ПКМ + мышь</b> — осмотр · <b>Колесо</b> — масштаб<br><b>Пробел</b> — прыжок · <b>R</b> — старт<br><b>E</b> — телескоп, тир или действие в загоне<br><b>V</b> — карта<br><b>I</b> — инвентарь · <b>U</b> — улучшения</div><div class="mobile-help">Джойстик — движение · свайп — осмотр<br>Щипок — масштаб · ↑ — прыжок<br>Питомцы в загоне сами приносят монеты.<br>Тренируй зрение в тире рядом с загоном.</div><button id="tutorialReplay" type="button" aria-controls="tutorialHint">Повторить обучение</button></div>
+    <p class="quick-camera"><span class="quick-pc">Камера: ЛКМ / ПКМ + мышь · колесо — масштаб</span><span class="quick-phone">Камера: свайп · щипок — масштаб</span></p>
+    <div class="catch-choice" id="catchChoice" role="group" aria-label="Что сделать с пойманным питомцем" hidden>
+      <button id="keepCaughtPet" type="button" aria-describedby="keepCaughtPetHint">Оставить</button>
+      <button id="storeCaughtPet" type="button" aria-describedby="storeCaughtPetHint">Убрать</button>
+      <span class="wildlife-live" id="keepCaughtPetHint">Оставить пойманного питомца в руках.</span>
+      <span class="wildlife-live" id="storeCaughtPetHint">Убрать пойманного питомца в запас.</span>
+    </div>
+    <p class="wildlife-live" id="catchChoiceStatus" role="status" aria-atomic="true"></p>
+  </div>
+</div>
+<p class="wildlife-live" id="tutorialAnnouncement" role="status" aria-atomic="true"></p>
+<div class="scope" id="scopeHud" data-scope-zone="moon" data-transit-destination="mars" data-transit-armed="false" hidden role="region" aria-label="Окуляр телескопа" aria-describedby="scopeAccessHint">
+  <div id="scopeStage" aria-label="Поле наблюдения"></div>
+  <div class="scope-lens" id="scopeLens"></div>
+  <div class="scope-heading">
+    <h1 class="scope-title" id="scopeTitle">ЛУННАЯ ПОВЕРХНОСТЬ</h1>
+    <strong class="wildlife-time scope-clock" id="scopeWildlifeTime" role="timer" aria-label="До обновления животных" aria-live="off" data-generation="0">04:00</strong>
+    <div class="scope-destination-controls" id="scopeDestinationControls" role="group" aria-label="Выбрать глобус">
+      <button id="scopePreviousTarget" type="button" aria-label="Предыдущий глобус" aria-keyshortcuts="Shift+M" title="Предыдущий глобус (Shift+M)">‹</button>
+      <button id="scopeNextTarget" type="button" aria-label="Следующий глобус" aria-keyshortcuts="M" title="Следующий глобус (M)">›</button>
+    </div>
+    <button id="openExoSystems" type="button" aria-haspopup="dialog" aria-controls="exoSystemsDialog" aria-expanded="false" aria-keyshortcuts="G" hidden>Системы <kbd>G</kbd></button>
+  </div>
+  <div class="scope-actions">
+    <button id="backMoon" type="button" hidden><kbd id="backMoonKey">Esc</kbd>К Луне</button>
+    <button id="exitScope" type="button"><kbd id="exitScopeKey">Esc</kbd>На ранчо</button>
+  </div>
+  <div class="scope-aim" id="scopeAim" aria-hidden="true"><span></span></div>
+  <div class="scope-nav-aim" id="scopeNavAim" aria-hidden="true" hidden></div>
+  <div class="scope-readout">
+    <p class="scope-status" id="scopeStatus">Глобус: Марс</p>
+    <p id="scopeLockHint" hidden></p>
+  </div>
+  <button id="findTransitDisk" type="button" aria-keyshortcuts="F"><kbd>F</kbd>Найти диск</button>
+  <div class="scope-purchase" id="scopePurchase" hidden>
+    <p id="scopePurchaseLabel"></p>
+    <p id="scopePurchaseProgress" hidden></p>
+    <p id="scopePurchaseStatus" role="status" hidden></p>
+  </div>
+  <p class="wildlife-live" id="scopeAccessHint">Держи питомца или закрытый глобус следующей планеты в центре 4 секунды. Для перелёта наведи на открытый глобус на 1,6 секунды.</p>
+</div>
+<dialog id="exoSystemsDialog" aria-labelledby="exoMenuTitle">
+  <header class="exo-menu-header"><h2 id="exoMenuTitle">Звёздные системы</h2><button id="closeExoSystems" type="button">Закрыть</button></header>
+  <form class="exo-picker" id="exoSystemPicker">
+    <label>Система <select id="exoSystemChoice" autofocus></select></label>
+    <label>Планета <select id="exoWorldChoice"></select></label>
+    <p id="exoHostReadout"></p>
+    <div class="exo-menu-actions">
+      <button id="exoTargetWorld" type="submit">Выбрать глобус</button>
+      <button id="observeExoStar" type="button">Наблюдать звезду</button>
+    </div>
+  </form>
+</dialog>
+<div id="flightCurtain" hidden aria-hidden="true"></div>
+<p class="wildlife-live" id="flightStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+<dialog id="upgrades" aria-labelledby="upgradesTitle">
+  <header class="planet-picker-header">
+    <h2 id="upgradesTitle">Улучшения</h2>
+    <button class="planet-picker-close" id="closeUpgrades" type="button" aria-label="Закрыть" autofocus>×</button>
+  </header>
+  <div class="upgrade-content">
+    <div class="upgrade-wallet">
+      <strong id="upgradeBalance"></strong>
+      <small>Доход зачисляется автоматически</small>
+    </div>
+    <section class="upgrade-goal">
+      <div class="upgrade-goal-header">
+        <h3 id="upgradeDestination"></h3>
+        <span id="upgradeWorldPosition"></span>
+      </div>
+      <div id="upgradeRequirements">
+        <label><span id="levelLabel"></span><progress id="levelMeter"></progress></label>
+        <label><span id="distanceLabel"></span><progress id="distanceMeter"></progress></label>
+        <label id="upgradeResearchRequirement" hidden><span id="researchLabel"></span><progress id="researchMeter"></progress></label>
+      </div>
+      <p id="upgradeGoalHint"></p>
+    </section>
+    <div class="upgrade-options">
+      <section>
+        <h3>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M25 25 14 43M25 25l11 18M25 25v16" stroke="#9cdafc" stroke-width="4" stroke-linecap="round"/>
+            <g transform="rotate(-26 24 20)">
+              <rect x="3" y="16" width="17" height="8" rx="2" fill="#cfe4fd"/>
+              <rect x="13" y="12" width="28" height="16" rx="3" fill="#ffca59"/>
+              <rect x="34" y="9" width="9" height="22" rx="3" fill="#79dafa"/>
+              <path d="M18 16h11" stroke="#fff1b1" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+          Телескоп <span id="telescopeLevel"></span>
+        </h3>
+        <div class="telescope-stage">
+          <div class="telescope-stage-caption">
+            <strong id="telescopeWorld"></strong>
+            <span id="telescopeRank"></span>
+          </div>
+          <div id="telescopeRankSteps" aria-hidden="true"></div>
+        </div>
+        <div class="telescope-packs">
+          <div id="telescopeDice"></div>
+          <div id="telescopeDiceMilestone" hidden></div>
+        </div>
+        <p id="telescopeBenefit" hidden></p>
+        <button id="buyTelescope" type="button" aria-describedby="telescopeBenefit"></button>
+      </section>
+      <section>
+        <h3>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="23" cy="25" r="20" fill="#ff7866"/>
+            <circle cx="23" cy="25" r="13" stroke="white" stroke-width="6" fill="none"/>
+            <circle cx="23" cy="25" r="4" fill="white"/>
+            <path d="M23 25 40 8" stroke="#283449" stroke-width="4"/>
+            <path d="M33 15V9l9-8v6h6l-9 8Z" fill="#ffdc72"/>
+          </svg>
+          Тир <span id="shootingLevel"></span>
+        </h3>
+        <div class="upgrade-range-stage">
+          <div class="upgrade-range-stage-caption">
+            <strong id="shootingWorld"></strong>
+            <span id="shootingRank"></span>
+          </div>
+          <div id="shootingRankSteps" aria-hidden="true"></div>
+        </div>
+        <p id="shootingBenefit"></p>
+        <p class="upgrade-range-note">Уровень общий для пяти тиров. Тренировка автоматическая.</p>
+        <p id="shootingOfferHint" hidden></p>
+        <button id="buyShooting" type="button" aria-describedby="shootingOfferHint"></button>
+      </section>
+    </div>
+    <p id="upgradeFeedback" role="status"></p>
+    <p>Удерживай зверя в прицеле 4 секунды. Набор кубиков зависит от уровня телескопа. Чем больше произведение выпавших чисел, тем выше шанс редких модификаторов. На золотом кубике чаще выпадают 4, 5 и 6.</p>
+  </div>
+</dialog>
+<dialog id="inventoryDialog" aria-labelledby="inventoryTitle">
+  <div class="inventory-sticky">
+    <header class="inventory-header"><h2 id="inventoryTitle">Инвентарь ранчо</h2><button id="closeInventory" type="button" autofocus>Закрыть</button></header>
+    <div class="inventory-tabs" id="inventoryTabs" role="tablist" aria-label="Разделы инвентаря">
+      <button id="inventoryTabReserve" type="button" role="tab" aria-selected="true" aria-controls="inventoryPanelReserve">Запас</button>
+      <button id="inventoryTabPen" type="button" role="tab" aria-selected="false" aria-controls="inventoryPanelPen" tabindex="-1">Загон</button>
+      <button id="inventoryTabSave" type="button" role="tab" aria-selected="false" aria-controls="inventoryPanelSave" tabindex="-1">Сохранение</button>
+    </div>
+  </div>
+  <div class="inventory-body" id="inventoryPets">
+    <div id="inventoryHeld"></div>
+    <details class="audio-controls" id="audioControls">
+      <summary>Звук</summary>
+      <div class="audio-actions">
+        <button id="audioMute" type="button" aria-pressed="false">Без звука</button>
+        <div class="audio-level"><label for="audioVolume">Громкость</label><input id="audioVolume" type="range" min="0" max="100" step="1" value="35"><output id="audioVolumeValue" aria-hidden="true">35%</output></div>
+      </div>
+    </details>
+    <p id="inventoryHint"></p>
+    <p id="inventoryFeedback" role="status" tabindex="-1"></p>
+    <section class="inventory-panel" id="inventoryPanelReserve" role="tabpanel" aria-labelledby="inventoryTabReserve" tabindex="0">
+      <nav id="reservePages" aria-label="Страницы запаса" hidden>
+        <button id="reservePrevious" type="button">Назад</button><span id="reservePageNumber" aria-live="polite"></span><button id="reserveNext" type="button">Дальше</button>
+      </nav>
+      <div id="inventoryReserve"></div>
+      <details class="rarity-guide" id="rarityGuide">
+        <summary>Шансы и доход</summary>
+        <ul id="rarityGuideRows"></ul>
+        <p>Шансы и доход указаны для Луны. Чем дальше планета, тем реже встречаются редкие звери и модификаторы. Улучшай телескоп, чтобы получать лучшие кубики при поимке. Тир увеличивает дальность зрения.</p>
+        <p>Питомцы в загоне автоматически приносят монеты в кошелёк, пока игра активна.</p>
+        <ul id="planetMultipliers" aria-label="Множители планет"></ul>
+        <p>Старые питомцы Марса получают новый доход без множителя Марса.</p>
+      </details>
+    </section>
+    <section class="inventory-panel" id="inventoryPanelPen" role="tabpanel" aria-labelledby="inventoryTabPen" tabindex="0" hidden>
+      <p class="pen-income-line">Общий доход загона <strong id="inventoryPenRate"><span class="money-value" title="+0 монет в секунду" aria-hidden="true">+0</span><span aria-hidden="true"> мон./с</span><span class="money-exact">+0 монет в секунду</span></strong></p>
+      <div id="inventoryPen"></div>
+    </section>
+    <section class="inventory-panel" id="inventoryPanelSave" role="tabpanel" aria-labelledby="inventoryTabSave" tabindex="0" hidden>
+      <section class="save-box" aria-labelledby="saveTitle">
+        <h3 id="saveTitle">Сохранение</h3>
+        <p id="inventorySaveStatus" role="status"></p>
+        <div class="save-actions">
+          <button id="saveExport" type="button">Скачать копию</button>
+          <button id="saveChoose" type="button">Выбрать файл</button>
+          <input id="saveImportFile" type="file" accept=".json,application/json" hidden>
+          <button id="saveOriginal" type="button" hidden>Скачать прежний файл</button>
+        </div>
+        <div id="saveImportReview" hidden>
+          <p id="saveImportSummary" tabindex="-1"></p>
+          <div class="save-actions">
+            <button id="saveImportConfirm" type="button">Заменить прогресс</button>
+            <button id="saveImportCancel" type="button">Отмена</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+</dialog>
+<p class="wildlife-live" id="wildlifeAnnounce" role="status" aria-live="polite"></p>
+<div id="error" role="alert" hidden></div>
+<div id="catch-reveal" hidden>
+  <div class="catch-reveal-effects" aria-hidden="true"></div>
+  <div class="catch-reveal-panel" hidden>
+    <div class="catch-reveal-kicker">Новая находка</div>
+    <div class="catch-score-caption" id="catchScoreTitle">Счёт улова</div>
+    <div class="catch-reveal-number" id="catchScore" aria-labelledby="catchScoreTitle"></div>
+    <div id="catchOdds" class="catch-reveal-odds"></div>
+    <div class="catch-reveal-quality"></div>
+    <div class="catch-reveal-income"></div>
+  </div>
+  <div class="catch-reveal-traits" hidden>
+    <div class="catch-modifier-current" id="catchModifierCurrent" hidden></div>
+    <div class="catch-modifier-trail" id="catchModifierTrail" hidden></div>
+    <details class="catch-modifier-history" id="catchModifierHistory" hidden>
+      <summary>Модификаторы</summary>
+      <ul aria-label="Полученные модификаторы" tabindex="0"></ul>
+    </details>
+  </div>
+  <p class="wildlife-live" id="catchRevealAnnounce" role="status" aria-atomic="true"></p>
+  <button class="catch-reveal-skip" type="button">Пропустить</button>
+</div>
+<template id="shootingTrainingTemplate">
+  <section class="shooting-training" aria-labelledby="shootingTrainingTitle">
+    <header class="shooting-heading">
+      <div class="shooting-distance">
+        <svg class="shooting-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="11"/>
+          <path d="M16 2v8m0 12v8M2 16h8m12 0h8"/>
+          <circle class="shooting-icon-core" cx="16" cy="16" r="2.25"/>
+        </svg>
+        <h2 id="shootingTrainingTitle">Дальность:</h2>
+        <strong data-distance>0</strong>
+      </div>
+      <small class="wildlife-live" data-level></small>
+      <div class="shooting-destination" data-dest>
+        <p id="shootingDestinationName" data-dest-name>Следующая планета</p>
+        <div class="shooting-progress-wrap">
+          <progress class="shooting-progress" value="0" max="1" aria-labelledby="shootingDestinationName" aria-describedby="shootingDestinationProgress"></progress>
+          <strong id="shootingDestinationProgress" data-dest-progress>0 / 1</strong>
+        </div>
+      </div>
+      <p class="shooting-destination-complete" data-dest-complete hidden>Маршрут пройден</p>
+    </header>
+    <div class="shooting-stage" aria-hidden="true">
+      <span class="shooting-hit">
+        <svg class="shooting-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="11"/>
+          <path d="M16 2v8m0 12v8M2 16h8m12 0h8"/>
+          <circle class="shooting-icon-core" cx="16" cy="16" r="2.25"/>
+        </svg>
+        <span class="shooting-hit-value"></span>
+      </span>
+    </div>
+    <footer class="shooting-footer">
+      <span class="wildlife-live" id="shootingTrainingHint">Персонаж тренируется автоматически.</span>
+      <button type="button" class="shooting-exit" aria-describedby="shootingTrainingHint">УЙТИ</button>
+    </footer>
+  </section>
+</template>
+<!-- GAME_BUNDLE -->
+</body>
+</html>

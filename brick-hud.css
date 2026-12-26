@@ -1,0 +1,251 @@
+/* Gameplay surfaces share the same molded-plastic finish as the menus. */
+#ranchHud, #scopeHud, #catch-reveal, #animalLabelLayer {
+  font-family: var(--brick-font, 'Nunito', 'Trebuchet MS', system-ui, sans-serif);
+  --hud-face: #24354b;
+  --hud-edge: #53647b;
+  --hud-shadow: #111d2c;
+  --hud-gold: #ffda65;
+}
+#ranchHud :is(.inventory,.wallet,.input-mode,.wildlife-readout,.controls,.quick-camera,#penPanel),
+#scopeHud :is(.scope-heading,.scope-readout,.scope-purchase),
+#onlinePanel,#error {
+  background: linear-gradient(150deg,#314459fa,#202d40f5);
+  color: #f7f8fb;
+  border: 1px solid #71839b;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #ffffff20,0 3px 0 #101b2cba,0 5px 12px #0e172c30;
+}
+#ranchHud .brand {
+  letter-spacing: .025em;
+  color: #172f49;
+  font-size: 19px;
+  border: 1px solid #dfaa40;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 5px 4px,#ffffff40 2px,transparent 3px) right top/13px 10px repeat-x,linear-gradient(#ffe69a,#ffc955);
+  box-shadow: inset 0 1px 0 #fff6cf,0 3px 0 #ad782f,0 5px 10px #0d1a2a3d;
+  text-shadow: none;
+}
+#ranchHud .objective {color:#273c53;text-shadow:none;font-weight:800;letter-spacing:0;}
+#ranchHud .inventory-summary {color:#fff;font-weight:850;}
+#ranchHud .inventory-summary strong {color:#ffdc76;}
+#ranchHud .rarity-counter i { width:10px;height:7px;border-radius:4px;box-shadow:inset 0 2px 0 #fff5,0 2px 0 #1119; }
+#ranchHud .pen-summary {border-color:#6e829966;}
+#ranchHud .wallet strong {color:#ffe28c;}
+#ranchHud #penAction {background:linear-gradient(#9be9b4,#62c88c);color:#163d31;border-color:#4ba275;box-shadow:inset 0 1px 0 #daf8dc,0 3px 0 #337752;}
+#ranchHud .input-choices button[aria-pressed='true'],#ranchHud #overview[aria-pressed='true'] {background:linear-gradient(#ffdf87,#ffc759);color:#26354b;border-color:#dca34e;box-shadow:0 3px 0 #875923;}
+#ranchHud .wildlife-readout {padding:6px 8px;}
+#ranchHud .wildlife-time {font-weight:900;}
+#ranchHud #openScope {background:linear-gradient(#ffe293,#ffca5a);color:#223348;border:2px solid #e8ad41;box-shadow:inset 0 2px 0 #fff3bb,0 4px 0 #9c722d,0 7px 15px #10172b40;border-radius:16px;}
+#ranchHud #openScope:hover {background:linear-gradient(#fff0b5,#ffcf6a);}
+#ranchHud :is(#openScope,#penAction) kbd {background:#25364a;color:#fff4d4;border-color:#1d2b3a;box-shadow:inset 0 1px 0 #ffffff33;}
+#ranchHud #penPanel {padding:10px 14px;}
+#ranchHud #catchToast {background:linear-gradient(#35475f,#202d40);border-radius:18px;border:2px solid var(--rarity,#ffe28b);box-shadow:0 4px 0 #142237,0 8px 18px #10192a66;animation:brick-toast-in 180ms cubic-bezier(.2,.8,.2,1);}
+@keyframes brick-toast-in {from {opacity:0;scale:.96;translate:0 -6px;}to {opacity:1;scale:1;translate:0 0;}}
+.animal-label {border-radius:9px;border:1px solid #6f8092;border-left:3px solid var(--coat);background:#25374bf5;box-shadow:0 2px 0 #0f1726,0 4px 8px #11152755;font-weight:800;padding:4px 7px;}
+#scopeHud .scope-lens {border:3px solid #b8c5d5;box-shadow:0 0 0 4px #52667b,0 0 0 10px #263447,0 0 0 200vmax #121d2ce4,inset 0 0 22px #07111d46;}
+#scopeHud .scope-heading {padding:7px;}
+#scopeHud .scope-title,#scopeHud .scope-clock,#scopeHud .scope-readout,#scopeHud .scope-purchase {text-shadow:none;letter-spacing:0;}
+#scopeHud .scope-readout {padding:7px 9px;}
+#scopeHud .scope-purchase {padding:7px 10px;}
+#scopeHud :is(.scope-aim,.scope-nav-aim)::before {mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));opacity:.95;}
+#scopeHud .scope-aim span {width:5px;height:5px;outline:1px solid #1d2c3b;}
+#catch-reveal .catch-reveal-panel {padding:10px 14px; text-shadow:0 2px 3px #071222,0 0 9px #071222,0 1px 1px #071222;}
+#catch-reveal .catch-reveal-kicker {background:radial-gradient(circle at 6px 4px,#fff4 2px,transparent 3px) top/13px 9px repeat-x,linear-gradient(#ffe5a0,#ffc95e);border-radius:10px;padding:7px 13px;color:#25364b;letter-spacing:.04em;text-shadow:0 1px 0 #fff6cf;box-shadow:0 2px 0 #aa772d;}
+#catch-reveal .catch-reveal-bonuses span {background:#29384b;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff25,0 2px 0 #10202e;}
+#catch-reveal .catch-reveal-skip {border-radius:12px;background:linear-gradient(#445972,#34445c);box-shadow:0 3px 0 #182334;}
+#ranchHud .catch-choice button {font-family:inherit;transition: filter 120ms,box-shadow 120ms;}
+#ranchHud #storeCaughtPet {--face-light:#f2b2a1;--face:#db927d;--edge:#bf7b69;--lip:#935848;--ink:#4b302d;}
+#onlinePanel {font-family:var(--brick-font,'Nunito',system-ui,sans-serif)!important;background:linear-gradient(150deg,#314459fa,#202d40f5)!important;border-color:#71839b!important;border-radius:14px!important;}
+#onlinePanel > strong {color:#ffdc76;}
+.touch-joystick {background:#26384bd9!important;border-color:#bac9d8!important;box-shadow:inset 0 4px 8px #17202f88,0 3px 0 #17202f88;}
+.touch-knob {background:linear-gradient(#fff1bc,#ffc665)!important;border-color:#ffdc8c!important;box-shadow:0 3px 0 #ae7f34,inset 0 2px 0 #fff9;}
+.touch-jump {background:linear-gradient(#ffe396,#ffcb5c)!important;border-color:#ffd778!important;color:#26384b!important;box-shadow:0 4px 0 #a57632,inset 0 2px 0 white;}
+.touch-jump:active {box-shadow:0 1px 0 #a57632,inset 0 3px 4px #a5763266;}
+@media (max-width:600px) {
+  #ranchHud .brand {font-size:15px;padding:7px 8px;}
+  #scopeHud .scope-heading {padding:5px;}
+  #scopeHud .scope-readout {padding:5px 7px;}
+}
+@media (max-height:430px) {
+  #catch-reveal .catch-reveal-panel {padding:5px 10px;}
+  #catch-reveal .catch-reveal-kicker {padding:4px 10px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #ranchHud #catchToast {animation:none;}
+  #ranchHud .catch-choice button {transition:none;}
+}
+
+/* Primary gameplay actions and the collapsible input selector. */
+#ranchHud button,#scopeHud button,#catch-reveal button,.touch-jump {
+  font-family: var(--brick-font);
+  font-weight: 900;
+}
+#ranchHud .actions button,#scopeHud :is(.scope-actions button,.scope-destination-controls button,#findTransitDisk,#openExoSystems),#onlinePanel button,#ranchHud .input-choices button {
+  min-height: 44px;
+  color: #fff;
+  border: 2px solid #142334;
+  border-radius: 12px;
+  background: linear-gradient(#5fc5fa,#2997d3);
+  box-shadow: inset 0 2px 0 #ffffff60,inset 0 -3px 0 #0002,0 3px 0 #101b25;
+  text-shadow: 0 1px 2px #164a6a;
+  transition: transform 120ms ease,filter 120ms ease,box-shadow 120ms ease;
+}
+#ranchHud .actions button {font-size:clamp(13px,1.15vw,16px);padding:8px 13px;}
+#ranchHud .actions button:is(:hover,:focus-visible),#scopeHud button:hover,#onlinePanel button:hover,#ranchHud .input-choices button:hover {filter:brightness(1.09);}
+#ranchHud .actions button:active,#scopeHud button:active,#onlinePanel button:active,#ranchHud .input-choices button:active {transform:translateY(2px);box-shadow:inset 0 2px 0 #ffffff40,0 1px 0 #101b25;}
+#ranchHud :is(button,summary):focus-visible,#scopeHud button:focus-visible,#catch-reveal button:focus-visible {outline:3px solid #ffdc72;outline-offset:3px;}
+#ranchHud .ranch-nav {gap:9px;min-width:0;}
+#ranchHud .input-mode {padding:0;pointer-events:auto;text-align:left;}
+#ranchHud #inputModeStatus {margin:0;padding:8px 12px;min-height:44px;align-content:center;color:#fff;font-size:13px;font-weight:850;cursor:pointer;touch-action:manipulation;}
+#ranchHud .input-choices {gap:5px;padding:0 6px 6px;}
+#ranchHud .input-choices button {font-size:13px;padding:4px 8px;}
+#ranchHud .input-choices button[aria-pressed='true'],#ranchHud .actions #overview[aria-pressed='true'] {text-shadow:none;background:linear-gradient(#ffdf87,#ffc759);color:#26354b;border-color:#dca34e;box-shadow:0 3px 0 #875923;}
+#ranchHud #saveStatus {font-size:12px;}
+#ranchHud .wildlife-readout {font-size:13px;max-width:none;gap:3px 8px;padding:7px 10px;}
+#ranchHud .wildlife-time {font-size:15px;}
+#ranchHud .inventory {padding:10px 12px;font-size:14px;}
+#ranchHud .wallet {padding:9px 11px;font-size:13px;}
+#ranchHud :is(.pen-holding,.rarity-counter,.quick-camera) {font-size:12px;}
+@media (max-width:600px) {
+  #ranchHud .actions button {font-size:12px;padding:6px 8px;}
+  #ranchHud .ranch-nav {gap:7px;}
+  #ranchHud .wildlife-readout {font-size:11px;max-width:152px;padding:6px;}
+  #ranchHud .wildlife-time {font-size:13px;}
+  #ranchHud .inventory {padding:8px;font-size:12px;}
+  #ranchHud .wallet {padding:6px 8px;font-size:11px;}
+  #ranchHud #inputModeStatus,#ranchHud .input-choices button {font-size:12px;padding-inline:5px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #ranchHud button,#scopeHud button,#onlinePanel button {transition:none!important;}
+}
+
+#ranchHud .input-mode:not([open]) .input-choices {display:none;}
+#ranchHud .input-mode {width:max-content;max-width:100%;min-width:0;}
+#ranchHud .input-choices {flex-wrap:wrap;justify-content:flex-end;}
+#ranchHud .input-choices button {min-width:0;}
+@media (max-width:600px) {
+  #ranchHud .input-mode[open] .input-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  #ranchHud .input-mode[open] .input-choices button:last-child {grid-column:1/-1;}
+}
+
+/* Catalog-backed perks under the ranch wallet. Intrinsic label width cannot
+   resize the two HUD columns or push room controls off a compact screen. */
+#perkShop {display:grid;gap:6px;inline-size:100%;max-inline-size:205px;min-inline-size:0;contain:inline-size;margin-top:8px;}
+#ranchHud .perk-plaque {
+  --perk-accent:#fdce75;--perk-face:#253d52;--perk-edge:#758ba3;
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;
+  min-height:44px;min-width:0;width:100%;padding:5px 7px;text-align:left;touch-action:manipulation;
+  border:1px solid var(--perk-edge);border-radius:11px;color:#f6fbff;
+  background:linear-gradient(150deg,var(--perk-face),#182b40);
+  box-shadow:inset 0 1px #ffffff25,0 3px #111f31d4;
+}
+#ranchHud .perk-plaque[data-perk=range] {--perk-accent:#ffa698;--perk-face:#4a3548;--perk-edge:#98798b;}
+#ranchHud .perk-plaque[aria-disabled=true] {cursor:default;}
+#ranchHud .perk-plaque[data-state=unavailable] {--perk-accent:#c9d6e5;--perk-face:#2c3b4d;--perk-edge:#64778e;}
+#ranchHud .perk-plaque[data-state=active] {--perk-accent:#b1f3c5;--perk-face:#285048;--perk-edge:#79a891;}
+#ranchHud .perk-plaque[aria-disabled=false]:is(:hover,:focus-visible) {filter:brightness(1.09);}
+#ranchHud .perk-plaque[aria-disabled=false]:active {transform:translateY(1px);}
+#perkShop .perk-mark {
+  display:grid;place-items:center;min-width:24px;padding:3px 4px;border-radius:7px;
+  border:1px solid #ffffff3a;background:#13213590;color:var(--perk-accent);
+  font-size:12px;line-height:1.05;font-weight:1000;white-space:nowrap;
+}
+#perkShop .perk-body {display:grid;gap:2px;min-width:0;line-height:1.16;overflow-wrap:anywhere;}
+#perkShop .perk-title {font-size:12px;font-weight:950;}
+#perkShop .perk-meta {display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;color:#d0ddeb;}
+#perkShop .perk-caption {font-size:10px;font-weight:780;}
+#perkShop .perk-caption:empty {display:none;}
+#perkShop .perk-price {display:inline-flex;align-items:center;gap:3px;max-width:100%;color:var(--perk-accent);font-size:11px;font-weight:950;}
+#perkShop .perk-price > span {min-width:0;overflow-wrap:anywhere;}
+#perkShop .perk-price img {flex:none;object-fit:contain;}
+#perkShop .perk-status {
+  margin:0;padding:4px 6px;border-radius:6px;background:#17283aec;color:#e3edf8;
+  font-size:11px;font-weight:750;line-height:1.24;overflow-wrap:anywhere;
+}
+#perkShop .perk-status:empty {display:none;}
+#ranchHud #perkRefresh {width:100%;min-height:44px;padding:4px 5px;border:1px solid #72879b;border-radius:8px;background:#233a51;color:#eaf4ff;font-size:11px;line-height:1.15;touch-action:manipulation;}
+@media (max-width:600px) {
+  #perkShop {gap:5px;margin-top:7px;}
+  #ranchHud .perk-plaque {gap:4px;padding-inline:5px;}
+  #perkShop .perk-mark {min-width:21px;padding-inline:3px;}
+  #perkShop .perk-title {font-size:11px;}
+}
+
+/* Keep the right HUD grid inside its flex column when the perk shop is shown, including review pages without a room bridge. */
+@media (max-width:600px){
+  #ranchHud .top:has(#perkShop:not([hidden])) > .ranch-nav{flex:0 0 min(51%,180px);grid-template-columns:minmax(0,1fr);}
+  #ranchHud .top:has(#perkShop:not([hidden])) > .ranch-nav > *{min-width:0;max-width:100%;}
+  #ranchHud .top:has(#perkShop:not([hidden])) > :first-child{overflow-wrap:anywhere;}
+  #ranchHud .top:has(#perkShop:not([hidden])) .actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));}
+  #ranchHud .top:has(#perkShop:not([hidden])) .actions button{min-width:0;overflow-wrap:anywhere;}
+}
+
+/* The tutorial lives in a spare HUD lane, not over a gameplay target. */
+#tutorialHint {
+  position:absolute;z-index:2;
+  inset-inline:calc(10px + env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-right,0px));
+  top:calc(18px + env(safe-area-inset-top,0px));margin-inline:auto;
+  inline-size:min(430px,44vw);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+  padding:7px 8px 7px 10px;border:1px solid #71839b;border-top:2px solid #efc66c;border-radius:12px;
+  background:linear-gradient(145deg,#283b50,#192a3e);color:#f5f8ff;
+  box-shadow:inset 0 1px #ffffff20,0 3px #101b2cba,0 5px 13px #0e172c4a;
+  pointer-events:none;overflow-wrap:anywhere;
+}
+#ranchHud > #tutorialHint {top:calc(84px + env(safe-area-inset-top,0px));}
+#tutorialHint[data-no-room] {visibility:hidden;}
+#tutorialHint .tutorial-copy {min-inline-size:0;}
+#tutorialHint .tutorial-eyebrow {color:#ffd873;font-size:10px;font-weight:900;letter-spacing:.045em;}
+#tutorialHint :is(p,h2) {margin:0;line-height:1.24;}
+#tutorialTitle {font-size:15px;font-weight:950;}
+#tutorialText {color:#edf4ff;font-size:13px;font-weight:750;}
+#tutorialSkip,#tutorialReplay {
+  min-inline-size:44px;min-block-size:44px;max-inline-size:100%;padding:5px 8px;
+  border:1px solid #92a4bc;border-radius:8px;background:#233951;color:#f8fbff;
+  font:800 12px/1.2 var(--brick-font,'Nunito',system-ui,sans-serif);
+  pointer-events:auto;touch-action:manipulation;
+}
+#tutorialReplay {margin-top:5px;}
+#tutorialSkip:is(:hover,:focus-visible),#tutorialReplay:is(:hover,:focus-visible) {background:#31506d;}
+@media (max-width:950px) {
+  #ranchHud > #tutorialHint {
+    position:relative;inset:auto;inline-size:min(100%,420px);margin:10px auto 0;
+  }
+  #ranchHud:has(#onlineControls[open]:not([hidden])) #tutorialHint {visibility:hidden;}
+  #scopeHud > #tutorialHint {
+    top:calc(max(118px,17vh) + env(safe-area-inset-top,0px));
+    inline-size:min(420px,calc(100% - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+  }
+}
+@media (max-width:380px) {
+  #tutorialHint {gap:5px;padding:6px;}
+  #tutorialTitle {font-size:14px;}
+  #tutorialSkip {padding-inline:6px;}
+}
+/* A short portrait has unused space under the right HUD, not under the perks. */
+@media (max-width:440px) and (max-height:640px) and (orientation:portrait) {
+  #ranchHud .ranch-nav:has(> #tutorialHint) {position:relative;}
+  #ranchHud .ranch-nav > #tutorialHint {
+    position:absolute;inset:auto 0 auto auto;top:calc(100% + 6px);margin:0;
+    inline-size:100%;max-inline-size:100%;gap:3px;padding:5px;
+  }
+  #ranchHud .ranch-nav > #tutorialHint :is(#tutorialTitle,#tutorialText) {font-size:12px;}
+  /* Reserve the narrow gap between the scope heading and the reticle. */
+  #scopeHud > #tutorialHint {top:calc(136px + env(safe-area-inset-top,0px));gap:5px;padding:5px 6px;}
+  #scopeHud > #tutorialHint #tutorialText {font-size:12px;}
+  :is(#ranchHud .ranch-nav,#scopeHud) > #tutorialHint .tutorial-eyebrow {display:none;}
+  :is(#ranchHud .ranch-nav,#scopeHud) > #tutorialHint #tutorialSkip {inline-size:44px;padding:0;font-size:0;}
+  :is(#ranchHud .ranch-nav,#scopeHud) > #tutorialHint #tutorialSkip::before {content:'×';font-size:22px;}
+}
+@media (max-width:950px) and (max-height:510px) and (orientation:landscape) {
+  #scopeHud > #tutorialHint {
+    top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin-inline:0;
+    inline-size:min(38vw,320px);
+  }
+  #scopeHud #tutorialHint {grid-template-columns:minmax(0,1fr);}
+  #scopeHud #tutorialSkip {justify-self:start;}
+}
+@media (forced-colors:active) {
+  #tutorialHint {border-color:CanvasText;background:Canvas;color:CanvasText;box-shadow:none;}
+  #tutorialHint :is(.tutorial-eyebrow,#tutorialText) {color:CanvasText;}
+}

@@ -1,0 +1,111 @@
+:root {
+  --brick-ink: #111923;
+  --brick-panel: #202d3b;
+  --brick-panel-light: #34465a;
+  --brick-text: #f8fbff;
+  --brick-muted: #c6d5e5;
+  --brick-blue: #42bfff;
+  --brick-green: #8fe34f;
+  --brick-gold: #ffcf5a;
+  --brick-radius: 20px;
+  --brick-font: ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+}
+
+/* Menu surfaces are deliberately scoped away from the in-game HUD. */
+#inventoryDialog, #exoSystemsDialog {
+  color: var(--brick-text);
+  font-family: var(--brick-font);
+  background: linear-gradient(160deg, #273949, #17242e);
+  border: 3px solid var(--brick-ink);
+  border-radius: var(--brick-radius);
+  box-shadow: inset 0 0 0 2px #ffffff20, 0 8px 0 #0c141b, 0 20px 55px #0009;
+}
+#inventoryDialog::backdrop, #exoSystemsDialog::backdrop { background: #071019bd; backdrop-filter: blur(3px); }
+.inventory-sticky {
+  background: #263d55;
+  border-bottom: 3px solid var(--brick-ink);
+}
+.inventory-header, .exo-menu-header {
+  color: white;
+  background: radial-gradient(circle, #ffffff24 0 3px, transparent 4px) 0 0 / 20px 20px, linear-gradient(180deg, #579fe8, #3678c1);
+  border-bottom: 0;
+  padding: 14px 16px;
+  text-shadow: 0 2px 0 #254b73;
+}
+.inventory-header h2, .exo-menu-header h2 { margin: 0; font-size: clamp(20px, 3vw, 27px); font-weight: 900; line-height: 1.15; }
+.inventory-tabs { gap: 7px; padding: 10px 14px 12px; }
+#inventoryDialog button, #exoSystemsDialog button {
+  min-height: 44px;
+  border: 2px solid #142334;
+  border-radius: 12px;
+  background: linear-gradient(#5fc5fa, #2997d3);
+  color: #fff;
+  font-family: var(--brick-font);
+  font-weight: 900;
+  text-shadow: 0 1px 1px #164a6a;
+  box-shadow: inset 0 2px 0 #ffffff60, inset 0 -3px 0 #0002, 0 3px 0 #101b25;
+  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+  touch-action: manipulation;
+}
+#inventoryDialog button:hover:not(:disabled), #exoSystemsDialog button:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+#inventoryDialog button:active:not(:disabled), #exoSystemsDialog button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 0 #ffffff40, 0 1px 0 #101b25; }
+#inventoryDialog button:disabled, #exoSystemsDialog button:disabled { filter: grayscale(.7); opacity: .58; }
+#inventoryDialog :is(button, summary, input, select, [tabindex]):focus-visible, #exoSystemsDialog :is(button, select, input):focus-visible { outline: 3px solid #ffdc72; outline-offset: 3px; }
+.inventory-tabs button { background: linear-gradient(#51677d, #394e62) !important; }
+.inventory-tabs button[aria-selected="true"] { background: linear-gradient(#a8eb70, #66bc40) !important; color: #17381b; border-color: #1c3e2d; text-shadow: none; }
+#closeInventory, #closeExoSystems { background: linear-gradient(#ff9675, #e85f54) !important; }
+.inventory-body { padding: 14px 16px 20px; }
+.inventory-body h3 { color: #ffe4a0; font-size: 16px; font-weight: 900; }
+#inventoryHint, #inventoryFeedback, #inventorySaveStatus, #saveImportSummary, .pet-income { color: var(--brick-muted); }
+.pet-list { gap: 8px; }
+.pet-row, .save-box, .rarity-guide, .audio-controls[open] {
+  background: linear-gradient(145deg, #3c5167, #2c3e50);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 3px 0 #111c28;
+}
+.pet-row { padding: 10px 12px; border-left-width: 5px; }
+.pet-row strong { font-size: 14px; }
+.pet-income { font-size: 12px; }
+.audio-controls, .rarity-guide { color: var(--brick-text); }
+.audio-controls summary, .rarity-guide summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; }
+#audioVolume { accent-color: var(--brick-green); }
+.exo-picker select { border: 2px solid #182a39; border-radius: 10px; background: #283e52; color: white; font-family: var(--brick-font); }
+@media (max-width: 600px) {
+  .inventory-header, .exo-menu-header { padding: 10px 12px; }
+  .inventory-tabs { padding: 8px 10px 10px; gap: 5px; }
+  .inventory-body { padding: 10px 12px 16px; }
+  #inventoryDialog button, #exoSystemsDialog button { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #inventoryDialog button, #exoSystemsDialog button { transition: none; }
+}
+
+/* Moulded studs: offset shadow, coloured rim and a soft highlight. */
+:root { --brick-font: 'Moonshot Nunito', 'Trebuchet MS', system-ui, sans-serif; }
+.inventory-header, .exo-menu-header {
+  background-image:
+    radial-gradient(ellipse at 48% 32%, #ffffff45 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 50%, #ffffff1a 0 5px, #173e6b45 6px, transparent 7px),
+    radial-gradient(circle at 50% 57%, #183c6a55 0 6px, transparent 7px),
+    linear-gradient(180deg, #72b4ee 0%, #438bd0 52%, #3275b8 100%);
+  background-size: 24px 24px, 24px 24px, 24px 24px, auto;
+}
+.inventory-header h2, .exo-menu-header h2 {
+  color: #fff;
+  -webkit-text-stroke: 1px #172a3d;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #172a3d, 0 3px 4px #163a60a0, 0 -1px 0 #fff;
+}
+#inventoryDialog, #exoSystemsDialog { font-family: var(--brick-font); }
+#inventoryDialog[open], #exoSystemsDialog[open] { animation: brick-menu-in 180ms cubic-bezier(.2,.8,.2,1) both; }
+.inventory-panel:not([hidden]) { animation: brick-content-in 150ms ease-out both; }
+@keyframes brick-menu-in { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
+@keyframes brick-content-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+#inventoryDialog .audio-controls summary, #inventoryDialog .rarity-guide summary { display: list-item; padding: 12px; min-height: 44px; box-sizing: border-box; }
+#inventoryDialog .rarity-guide { padding: 0 12px 12px; }
+#inventoryDialog .rarity-guide summary { margin: 0 -12px; padding-left: 24px; }
+#inventoryDialog :is(#inventoryHint, #inventoryFeedback, #inventorySaveStatus, #saveImportSummary, .pet-income, .audio-controls, .rarity-guide) { font-size: 14px; line-height: 1.4; }
+#inventoryDialog .inventory-tabs button[aria-selected="true"] { color: #153519; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { #inventoryDialog[open], #exoSystemsDialog[open], .inventory-panel:not([hidden]) { animation: none; } }
+#inventoryDialog .pet-buttons button[data-action="sell"] { background: linear-gradient(#ff9675, #e85f54); }
+#inventoryDialog .save-box { padding: 12px; }
